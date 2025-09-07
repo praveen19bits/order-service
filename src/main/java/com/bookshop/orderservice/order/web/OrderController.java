@@ -21,6 +21,8 @@ import org.slf4j.LoggerFactory;
 public class OrderController {
 
 	private static final Logger log = LoggerFactory.getLogger(OrderController.class);
+	private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final OrderService orderService;
 
@@ -37,7 +39,28 @@ public class OrderController {
 
 	@PostMapping
 	public Mono<Order> submitOrder(@RequestBody @Valid OrderRequest orderRequest) {
+		log.info("Submitting order");
 		return orderService.submitOrder(orderRequest.isbn(), orderRequest.quantity());
 	}
+
+
+
+    // Generates something like: ORD-20250907-AB12X9
+    public String generateOrderId() {
+        String datePart = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+
+        String randomPart = getRandomString(6);
+
+        return "ORD-" + datePart + "-" + randomPart;
+    }
+
+    private String getRandomString(int length) {
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(CHARACTERS.charAt(RANDOM.nextInt(CHARACTERS.length())));
+        }
+        return sb.toString();
+    }
 
 }
